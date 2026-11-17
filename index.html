@@ -769,7 +769,7 @@ function viewToday(){
     }
     h+='<button class="btn primary block" style="margin-top:16px" id="submitDay" '+(all&&proofOk?'':'disabled')+'>打卡完成</button>'+
     '<p class="small muted" style="margin:8px 0 0;text-align:center">'+(all&&proofOk?'':(function(t){return pledge?t.replace('交上证据','勾上承诺'):t;})(ckHint(p.tasks.filter(function(x,i){return !(r.tasks&&r.tasks[i]);}).length,proofOk)))+'</p></div>';
-    if(g.mode!=='hard'&&!isLate)h+='<button class="btn ghost block" id="excuseToday">今天生病/有急事？报备（剩 '+appealsLeft(g)+' 次）</button>';
+    if(g.mode!=='hard'&&!isLate&&appealsLeft(g)>0)h+='<button class="btn ghost block" id="excuseToday">今天生病/有急事？报备（剩 '+appealsLeft(g)+' 次）</button>';
   }
   if(!isLate&&cs.day<=7)h+=calCard(p);
   if(!isLate&&!S.ui.a2hs&&!isStandalone()&&/iPhone|iPad|iPod|Android/i.test(navigator.userAgent||''))h+='<div class="card tint small" id="a2hsCard" style="margin-top:12px"><div class="row between" style="align-items:flex-start"><div style="flex:1"><b>把一诺放到手机桌面</b><div style="margin-top:4px;line-height:1.6">'+(/iPhone|iPad|iPod/.test(navigator.userAgent||'')?'在 Safari 点下方「分享」→「添加到主屏幕」。':installEvt?'点下面的按钮一键安装。':'在浏览器菜单（右上角 ⋮）点「添加到主屏幕」或「安装应用」。')+'每天一点就打开，比找网页快。</div>'+(installEvt?'<button class="btn small primary" id="a2hsGo" style="margin-top:10px">一键安装</button>':'')+'</div><button class="btn small ghost" id="a2hsX" aria-label="不再提示">知道了</button></div></div>';
@@ -846,6 +846,7 @@ function appealSheet(kind,dayKey){
     Array.prototype.forEach.call(el.querySelectorAll('.rq'),function(q){q.onclick=function(){var ta=el.querySelector('#reason');ta.value=q.textContent+(ta.value&&ta.value.indexOf(q.textContent)<0?'，'+ta.value:'');};});
     el.querySelector('#sendAppeal').onclick=function(){
       var v=el.querySelector('#reason').value.trim(); if(v.length<2){toast('写一句原因');return;}
+      if(appealsLeft(g)<=0){toast(g.mode==='hard'?'硬核模式不能申诉':'本期申诉次数已用完');close();render();return;}
       var r=rec(g,dayKey); r.excused=true; r.reason=v; g.appealsUsed++;
       g.ledger.forEach(function(l){if(l.day===dayKey&&l.status==='pending')l.status='void';});
       save(); close(); render(); toast(kind==='today'?'已报备，今天不扣钱':'申诉通过（演示），这笔不扣了');
